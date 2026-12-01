@@ -97,6 +97,24 @@ def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
     return kk_dict
 
 
+def calc_orientation(org: pg.Rect, dst: pg.Rect, current_xy: tuple[float, float]) -> tuple[float, float]:
+    """
+    爆弾から見て、こうかとんRectがある方向、すなわち移動すべき方向をベクトル(vx, vy)を返す関数
+    引数：爆弾の位置(移動元のRect), こうかとんの位置(移動先のRect),現在の速度(横方向、縦方向) 
+    戻り値： 速度のタプル (vx, vy)
+    2つのRectの中心間の距離が300ピクセル未満なら、current_xyをそのまま返す。
+    300ピクセル以上なら、dstの中心に向かう大きさ√50の速度を返す。
+    """
+    x=dst.centerx-org.centerx
+    y=dst.centery-org.centery
+    norm = math.sqrt(x**2+y**2)
+    if norm<300:
+        return current_xy
+    vx =x/norm*math.sqrt(50)
+    vy =y/norm*math.sqrt(50)
+    return vx,vy
+
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -142,6 +160,7 @@ def main():
         if bb_rct.size != bb_img.get_size():
             bb_rct.width = bb_img.get_rect().width
             bb_rct.height = bb_img.get_rect().height
+        vx, vy = calc_orientation(bb_rct, kk_rct, (vx, vy))
         avx = vx * bb_accs[level]
         avy = vy * bb_accs[level]
         bb_rct.move_ip(avx, avy)
