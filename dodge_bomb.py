@@ -14,10 +14,19 @@ DELTA = {
     pg.K_RIGHT: (5, 0),
 }
 
-def check_bound(rect):
-    """Rectが画面内に収まっているかを(横方向, 縦方向)で返す。"""
-    horizontal = rect.left >= 0 and rect.right <= WIDTH
-    vertical = rect.top >= 0 and rect.bottom <= HEIGHT
+def check_bound(rect: pg.Rect) -> tuple[bool, bool] :
+    """
+    引数：こうかとんんRect or 爆弾Rect
+    戻り値：横方向・縦方向の真理値タプル（True：画面内／False：画面外）
+    Rectオブジェクトのleft, right, top, bottomの値から画面内・外を判断する
+    """
+    horizontal, vertical = True, True
+    if rect.left < 0 and rect.right > WIDTH:  #横方向
+        horizontal = False
+    if rect.top < 0 and rect.bottom > HEIGHT:  #縦方向
+        vertical = False
+    # horizontal = rect.left >= 0 and rect.right <= WIDTH
+    # vertical = rect.top >= 0 and rect.bottom <= HEIGHT
     return horizontal, vertical
 
 
@@ -67,6 +76,9 @@ def main():
         if not vertical:
             bb_rct.y -= vy
             vy = -vy
+
+        if kk_rct.colliderect(bb_rct):
+            return
         
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
