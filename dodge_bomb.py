@@ -1,3 +1,4 @@
+import math
 import time
 import os
 import random
@@ -74,6 +75,28 @@ def init_bb_images() -> tuple[list[pg.Surface], list[int]]:
     return bb_imgs, bb_accs
 
 
+def get_kk_imgs() -> dict[tuple[int, int], pg.Surface]:
+    """
+    引数：なし
+    戻り値：移動量タプルと対応する画像Surfaceの辞書を返す
+    """
+    kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)  # 画像(←)
+    kk_img_r = pg.transform.flip(kk_img, True, False)  #右は別の画像
+
+    kk_dict = {
+        (0,0): pg.transform.rotozoom(kk_img,0,1.0),  # キー押下なし
+        (-5,0): pg.transform.rotozoom(kk_img,0,1.0),  # 左
+        (-5,-5): pg.transform.rotozoom(kk_img,-45,1.0),  # 左上
+        (0,-5): pg.transform.rotozoom(kk_img_r,90,1.0),  # 上
+        (+5,-5): pg.transform.rotozoom(kk_img_r,45,1.0), 
+        (+5,0): pg.transform.rotozoom(kk_img_r,0,1.0),  
+        (+5,+5): pg.transform.rotozoom(kk_img_r,-45,1.0), 
+        (0,+5): pg.transform.rotozoom(kk_img_r,-90,1.0),  
+        (-5,+5): pg.transform.rotozoom(kk_img,45,1.0),  
+    }
+    return kk_dict
+
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -111,6 +134,8 @@ def main():
         kk_rct.move_ip(sum_mv)
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
+        kk_imgs = get_kk_imgs()
+        kk_img = kk_imgs[tuple(sum_mv)]
 
         level = min(tmr // 500, 9)
         bb_img = bb_imgs[level]
