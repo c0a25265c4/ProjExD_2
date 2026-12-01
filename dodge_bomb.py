@@ -56,23 +56,43 @@ def gameover(screeen: pg.Surface) -> None:
     time.sleep(5)
 
 
+def init_bb_images() -> tuple[list[pg.Surface], list[int]]:
+    """
+    引数：なし
+    戻り値：タプル(爆弾Surfaceのリスト, 加速度のリスト)
+    """
+    bb_imgs = []
+
+    for r in range(1,11):
+        bb_img = pg.Surface((20 * r, 20 * r))
+        pg.draw.circle(bb_img, (255, 0, 0), (10 * r, 10 * r), 10 * r)
+        bb_img.set_colorkey((0, 0, 0))
+        bb_imgs.append(bb_img)
+
+    bb_accs = [a for a in range(1, 11)]
+
+    return bb_imgs, bb_accs
+
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
-    bg_img = pg.image.load("fig/pg_bg.jpg")    
+    bg_img = pg.image.load("fig/pg_bg.jpg") 
+
     kk_img = pg.transform.rotozoom(pg.image.load("fig/3.png"), 0, 0.9)
     kk_rct = kk_img.get_rect()
     kk_rct.center = 300, 200
-    bb_img = pg.Surface((20, 20))
-    pg.draw.circle(bb_img, (255, 0, 0), (10, 10), 10)
-    bb_img.set_colorkey((0, 0, 0))
+
+    bb_imgs, bb_accs = init_bb_images()
+    bb_img = bb_imgs[0]
     bb_rct = bb_img.get_rect()
     bb_rct.x = random.randint(0, WIDTH - bb_rct.width)
     bb_rct.y = random.randint(0, HEIGHT - bb_rct.height)
     vx, vy = 5, 5
+
     clock = pg.time.Clock()
     tmr = 0
     while True:
@@ -92,15 +112,21 @@ def main():
         if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
 
-
-        bb_rct.move_ip(vx, vy)
+        level = min(tmr // 500, 9)
+        bb_img = bb_imgs[level]
+        if bb_rct.size != bb_img.get_size():
+            bb_rct.width = bb_img.get_rect().width
+            bb_rct.height = bb_img.get_rect().height
+        avx = vx * bb_accs[level]
+        avy = vy * bb_accs[level]
+        bb_rct.move_ip(avx, avy)
         horizontal, vertical = check_bound(bb_rct)
         if not horizontal:
-            bb_rct.x -= vx
+            bb_rct.x -= avx
             vx = -vx
 
         if not vertical:
-            bb_rct.y -= vy
+            bb_rct.y -= avy
             vy = -vy
 
         screen.blit(kk_img, kk_rct)
