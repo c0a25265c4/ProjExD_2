@@ -1,3 +1,4 @@
+import time
 import os
 import random
 import sys
@@ -21,13 +22,38 @@ def check_bound(rect: pg.Rect) -> tuple[bool, bool] :
     Rectオブジェクトのleft, right, top, bottomの値から画面内・外を判断する
     """
     horizontal, vertical = True, True
-    if rect.left < 0 and rect.right > WIDTH:  #横方向
+    if rect.left < 0 or rect.right > WIDTH:  #横方向
         horizontal = False
-    if rect.top < 0 and rect.bottom > HEIGHT:  #縦方向
+    if rect.top < 0 or rect.bottom > HEIGHT:  #縦方向
         vertical = False
-    # horizontal = rect.left >= 0 and rect.right <= WIDTH
-    # vertical = rect.top >= 0 and rect.bottom <= HEIGHT
     return horizontal, vertical
+
+def gameover(screeen: pg.Surface) -> None:
+    """
+    引数：screen(表示画面の大きさ)
+    戻り値：None
+    こうかとんに爆弾が着弾した際
+    1,画面がブラックアウト
+    2,泣いているこうかとん画像と「Game Over」の文字列を表示
+    3,そのままの状態を5秒間維持
+    """
+    go_img = pg.Surface(screeen.get_size())
+    go_img.set_alpha(220)
+
+    center_x, center_y = screeen.get_rect().center
+
+    font = pg.font.Font(None, 80)
+    txt = font.render("Game Over", True, (255, 255, 255))
+    txt_rct = txt.get_rect(center=(center_x, center_y))
+    go_img.blit(txt, txt_rct)
+
+    cry_img = pg.image.load("fig/8.png")
+    cry_rct = cry_img.get_rect(midtop=(center_x, txt_rct.bottom + 20))
+    go_img.blit(cry_img, cry_rct)
+
+    screeen.blit(go_img, (0, 0))
+    pg.display.update()
+    time.sleep(5)
 
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -63,7 +89,7 @@ def main():
                 sum_mv[1] += dy
 
         kk_rct.move_ip(sum_mv)
-        if not all(check_bound(kk_rct)):
+        if check_bound(kk_rct) != (True, True):
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
 
 
@@ -77,11 +103,14 @@ def main():
             bb_rct.y -= vy
             vy = -vy
 
-        if kk_rct.colliderect(bb_rct):
-            return
-        
         screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
+
+        if kk_rct.colliderect(bb_rct):
+            gameover(screen)
+            return
+        
+
         pg.display.update()
         tmr += 1
         clock.tick(50)
