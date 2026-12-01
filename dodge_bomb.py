@@ -14,6 +14,12 @@ DELTA = {
     pg.K_RIGHT: (5, 0),
 }
 
+def check_bound(rect):
+    """Rectが画面内に収まっているかを(横方向, 縦方向)で返す。"""
+    horizontal = rect.left >= 0 and rect.right <= WIDTH
+    vertical = rect.top >= 0 and rect.bottom <= HEIGHT
+    return horizontal, vertical
+
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
@@ -48,9 +54,21 @@ def main():
                 sum_mv[1] += dy
 
         kk_rct.move_ip(sum_mv)
-        screen.blit(kk_img, kk_rct)
+        if not all(check_bound(kk_rct)):
+            kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
+
 
         bb_rct.move_ip(vx, vy)
+        horizontal, vertical = check_bound(bb_rct)
+        if not horizontal:
+            bb_rct.x -= vx
+            vx = -vx
+
+        if not vertical:
+            bb_rct.y -= vy
+            vy = -vy
+        
+        screen.blit(kk_img, kk_rct)
         screen.blit(bb_img, bb_rct)
         pg.display.update()
         tmr += 1
